@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>42</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #0a0a0a, #000);
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      gap: 10px;
+      transform: translateY(20px);
+      animation: fadeIn 2s ease forwards;
+    }
+
+    h1 {
+      font-size: clamp(4rem, 10vw, 9rem);
+      margin: 0;
+      letter-spacing: 10px;
+      animation: pulse 5s infinite ease-in-out;
+      text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
+    }
+
+    .line {
+      margin-top: 25px;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      color: #b8dcdc;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+      animation-delay: 1.5s;
+      line-height: 1.6;
+      text-shadow: 0 0 5px rgba(0, 255, 204, 0.15);
+    }
+
+    .line2 {
+      margin-top: 8px;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      color: #8fa;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+      animation-delay: 3s;
+      line-height: 1.6;
+    }
+
+    .enter {
+      margin-top: 40px;
+      font-size: 0.9rem;
+      color: #6ee7d8;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards, breathe 3s ease-in-out infinite;
+      animation-delay: 4.5s;
+      cursor: pointer;
+      transition: all 1s ease;
+      text-shadow: 0 0 5px rgba(0, 255, 204, 0.2);
+    }
+
+    .enter:hover {
+      color: #00ffcc;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #00ffcc;
+    }
+
+    @keyframes breathe {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
+  }
+  50% {
+    transform: scale(1.04);
+    text-shadow: 0 0 30px #00ffcc, 0 0 60px #00ffcc;
+  }
+}
+  </style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+  <h1 id="answer">42</h1>
+
+  <div class="line">
+    The answer to life, the universe, and everything.
+  </div>
+
+  <div class="line2">
+    But… was there ever a question?
+  </div>
+
+  <div class="enter" onclick="goBack()">
+    [ one more look ]
+  </div>
+</div>
+
+<script>
+  // === PARTICLE BACKGROUND ===
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+let mouse = {
+  x: null,
+  y: null
+};
+
+window.addEventListener("mousemove", (e) => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+const particles = [];
+
+for (let i = 0; i < 100; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    radius: Math.random() * 2 + 0.5,
+    vx: 0,
+    vy: Math.random() * 0.5 + 0.2
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#00ffcc";
+
+  particles.forEach(p => {
+    // Distance to mouse
+    if (mouse.x !== null) {
+      const dx = mouse.x - p.x;
+      const dy = mouse.y - p.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < 120) {
+        // gentle attraction
+        p.x += dx * 0.01;
+        p.y += dy * 0.01;
+      }
+    }
+
+    // natural upward drift
+    p.y -= p.vy;
+
+    if (p.y < 0) {
+      p.y = canvas.height;
+      p.x = Math.random() * canvas.width;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawParticles);
+}
+
+drawParticles();
+
+document.addEventListener("click", (e) => {
+  particles.forEach(p => {
+    const dx = p.x - e.clientX;
+    const dy = p.y - e.clientY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < 150) {
+      p.x += dx * 0.2;
+      p.y += dy * 0.2;
+    }
+  });
+});
+
+  // === SUBTLE MOUSE GLOW EFFECT ===
+  document.addEventListener("mousemove", (e) => {
+    const x = e.clientX / window.innerWidth;
+    const y = e.clientY / window.innerHeight;
+
+    document.getElementById("answer").style.textShadow =
+      `${x * 40}px ${y * 40}px 60px #00ffcc`;
+  });
+
+  // === SECRET KEY ===
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "q") {
+      alert("The question is more important than the answer.");
+    }
+  });
+
+  function goBack() {
+    window.history.back();
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>404 - Lost in the Code</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Matrix Background -->
+  <canvas id="matrix"></canvas>
+
+  <!-- Main Content -->
+  <div class="container">
+    <h1>404</h1>
+    <div class="typewriter">Error: Reality Not Found</div>
+    <div class="quote">"Even the Matrix had bugs..."</div>
+    <div class="hint">Press Ctrl + Shift + E to access system terminal</div>
+    <a class="back-link" href="42.html">Return to Safety</a>
+  </div>
+
+  <!-- Hacker Mode Terminal -->
+  <div id="fake-terminal" class="terminal hidden">
+    <div class="terminal-output" id="terminal-output"></div>
+    <div class="terminal-input">
+      <span>&gt; </span>
+      <input type="text" id="terminal-input" autofocus />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
